@@ -43,10 +43,35 @@ struct ContentView: View {
             }
             .frame(height: 2)
         }
-        .background(WindowLevelSetter(onTop: onTop))
+        .background { if model.state == .finished { alertPulse } }
+        .background(WindowLevelSetter(onTop: onTop, alert: model.state == .finished))
         .focusedSceneValue(\.windowOptions, WindowOptions(compact: $compact, onTop: $onTop))
         .navigationTitle(windowTitle)
         .onDisappear { model.shutdown() }
+    }
+
+    // MARK: Alert
+
+    /// Pulsing red background shown while the alarm rings.
+    private var alertPulse: some View {
+        TimelineView(.animation) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            Color.red.opacity(0.2 + 0.3 * (0.5 + 0.5 * sin(t * 2 * .pi * 1.2)))
+        }
+    }
+
+    private var alertBanner: some View {
+        VStack(spacing: 2) {
+            Label("Time's up", systemImage: "bell.fill")
+                .font(.system(size: compact ? 14 : 20, weight: .bold))
+            if !model.note.isEmpty {
+                Text(model.note)
+                    .font(compact ? .caption : .body)
+                    .lineLimit(2)
+            }
+        }
+        .foregroundStyle(.red)
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: Layouts
@@ -59,7 +84,9 @@ struct ContentView: View {
                 controls
                 windowButtons
             }
-            if !model.note.isEmpty {
+            if model.state == .finished {
+                alertBanner
+            } else if !model.note.isEmpty {
                 Text(model.note)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -72,6 +99,7 @@ struct ContentView: View {
 
     private var fullBody: some View {
         VStack(spacing: 10) {
+            if model.state == .finished { alertBanner }
             HStack(spacing: 8) {
                 countdown
                 TextField("Note", text: $model.note)

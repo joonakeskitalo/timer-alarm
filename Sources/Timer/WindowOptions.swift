@@ -18,15 +18,19 @@ extension FocusedValues {
     }
 }
 
-/// Applies the always-on-top setting to the hosting NSWindow.
+/// Applies the always-on-top setting to the hosting NSWindow. While `alert` is true the window is
+/// also raised above other windows (without taking focus) so a finished timer cannot be missed.
 struct WindowLevelSetter: NSViewRepresentable {
     var onTop: Bool
+    var alert: Bool
 
     func makeNSView(context: Context) -> NSView { NSView() }
 
     func updateNSView(_ view: NSView, context: Context) {
         DispatchQueue.main.async {
-            view.window?.level = onTop ? .floating : .normal
+            guard let window = view.window else { return }
+            window.level = (onTop || alert) ? .floating : .normal
+            if alert { window.orderFrontRegardless() }
         }
     }
 }
