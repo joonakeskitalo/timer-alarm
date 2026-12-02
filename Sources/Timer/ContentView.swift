@@ -24,12 +24,33 @@ struct ContentView: View {
         model.duration > 0 ? 1 - model.remaining / model.duration : 0
     }
 
-    private var countdown: some View {
-        Text(DurationParser.format(model.remaining))
-            .font(.system(size: compact ? 22 : 26, design: .monospaced))
-            .foregroundStyle(model.state == .finished ? .red : .primary)
-            .lineLimit(1)
-            .fixedSize()
+    /// Shows the remaining time. While idle (full mode) it doubles as the duration input.
+    @ViewBuilder private var countdown: some View {
+        let font = Font.system(size: compact ? 22 : 26, design: .monospaced)
+        if model.state == .idle && !compact {
+            TextField("0:00", text: $model.durationText)
+                .textFieldStyle(.plain)
+                .font(font)
+                .multilineTextAlignment(.leading)
+                .focused($durationFocused)
+                .onSubmit { model.commitDurationText() }
+                .onChange(of: durationFocused) { focused in
+                    if !focused { model.commitDurationText() }
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .frame(width: 118)
+                .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6)
+                    .stroke(.red, lineWidth: model.durationError ? 1.5 : 0))
+                .help("Duration: 25 (minutes), 45s, 1h30m, 5:30 (min:sec), 1:30:00")
+        } else {
+            Text(DurationParser.format(model.remaining))
+                .font(font)
+                .foregroundStyle(model.state == .finished ? .red : .primary)
+                .lineLimit(1)
+                .fixedSize()
+        }
     }
 
     var body: some View {
@@ -111,26 +132,8 @@ struct ContentView: View {
                 windowButtons
             }
 
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Slider(value: $model.sliderMinutes, in: 1...120, step: 1)
-                Text("\(Int(model.sliderMinutes))m")
-                    .monospacedDigit()
-                    .frame(width: 40, alignment: .trailing)
-            }
-            .disabled(!editable)
-            .opacity(editable ? 1 : 0.45)
-
-            HStack(spacing: 6) {
-                TextField("25, 1h30m, 5:00", text: $model.durationText)
-                    .textFieldStyle(.roundedBorder)
-                    .focused($durationFocused)
-                    .overlay(RoundedRectangle(cornerRadius: 5)
-                        .stroke(.red, lineWidth: model.durationError ? 1.5 : 0))
-                    .onSubmit { model.commitDurationText() }
-                    .onChange(of: durationFocused) { focused in
-                        if !focused { model.commitDurationText() }
-                    }
-                    .help("Duration: 25 (minutes), 45s, 1h30m, 5:30 (min:sec), 1:30:00")
                 Text("until").foregroundStyle(.secondary)
                 DatePicker("", selection: Binding(get: { model.endTime }, set: { model.endTime = $0 }),
                            displayedComponents: .hourAndMinute)
