@@ -11,7 +11,10 @@ struct ContentView: View {
     private var windowTitle: String {
         let name = model.note.isEmpty ? "Timer" : model.note
         switch model.state {
-        case .running, .paused: return "\(DurationParser.format(model.remaining)) · \(name)"
+        case .running:
+            let end = model.endDate.formatted(date: .omitted, time: .shortened)
+            return "\(end) · \(name)"
+        case .paused: return "Paused · \(name)"
         case .finished: return "Done · \(name)"
         case .idle: return name
         }
