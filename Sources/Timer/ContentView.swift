@@ -33,7 +33,10 @@ struct ContentView: View {
                 .font(font)
                 .multilineTextAlignment(.leading)
                 .focused($durationFocused)
-                .onSubmit { model.commitDurationText() }
+                .onSubmit {
+                    model.commitDurationText()
+                    if !model.durationError { model.start() }
+                }
                 .onChange(of: durationFocused) { focused in
                     if !focused { model.commitDurationText() }
                 }
