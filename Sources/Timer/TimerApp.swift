@@ -3,11 +3,12 @@ import AppKit
 
 @main
 struct TimerApp: App {
+    @FocusedValue(\.windowOptions) private var options
+
     var body: some Scene {
         // Each window or tab gets its own ContentView and therefore its own TimerModel.
         WindowGroup("Timer") {
             ContentView()
-                .frame(width: 380)
         }
         .windowResizability(.contentSize)
         .commands {
@@ -16,6 +17,14 @@ struct TimerApp: App {
                     NSApp.sendAction(#selector(NSResponder.newWindowForTab(_:)), to: nil, from: nil)
                 }
                 .keyboardShortcut("t", modifiers: .command)
+            }
+            CommandGroup(after: .toolbar) {
+                Toggle("Compact Mode", isOn: options?.compact ?? .constant(false))
+                    .keyboardShortcut("c", modifiers: [.command, .option])
+                    .disabled(options == nil)
+                Toggle("Always on Top", isOn: options?.onTop ?? .constant(false))
+                    .keyboardShortcut("p", modifiers: [.command, .option])
+                    .disabled(options == nil)
             }
         }
     }

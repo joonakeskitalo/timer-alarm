@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var model = TimerModel()
+    @SceneStorage("compact") private var compact = false
+    @SceneStorage("onTop") private var onTop = false
     @FocusState private var durationFocused: Bool
 
     private var editable: Bool { model.state == .idle }
@@ -15,17 +17,67 @@ struct ContentView: View {
         }
     }
 
+    private var progress: Double {
+        model.duration > 0 ? 1 - model.remaining / model.duration : 0
+    }
+
+    private var countdown: some View {
+        Text(DurationParser.format(model.remaining))
+            .font(.system(size: compact ? 22 : 26, design: .monospaced))
+            .foregroundStyle(model.state == .finished ? .red : .primary)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
     var body: some View {
+        Group {
+            if compact { compactBody } else { fullBody }
+        }
+        .padding(compact ? 8 : 12)
+        .frame(width: compact ? 240 : 380)
+        .overlay(alignment: .top) {
+            GeometryReader { geo in
+                Rectangle()
+                    .fill(model.state == .finished ? Color.red : Color.accentColor)
+                    .frame(width: geo.size.width * progress, height: 2)
+            }
+            .frame(height: 2)
+        }
+        .background(WindowLevelSetter(onTop: onTop))
+        .focusedSceneValue(\.windowOptions, WindowOptions(compact: $compact, onTop: $onTop))
+        .navigationTitle(windowTitle)
+        .onDisappear { model.shutdown() }
+    }
+
+    // MARK: Layouts
+
+    private var compactBody: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 6) {
+                countdown
+                Spacer(minLength: 2)
+                controls
+                windowButtons
+            }
+            if !model.note.isEmpty {
+                Text(model.note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .controlSize(.regular)
+    }
+
+    private var fullBody: some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
-                Text(DurationParser.format(model.remaining))
-                    .font(.system(size: 26, weight: .regular, design: .monospaced))
-                    .foregroundStyle(model.state == .finished ? .red : .primary)
-                    .lineLimit(1)
-                    .fixedSize()
+                countdown
                 TextField("Note", text: $model.note)
                     .textFieldStyle(.roundedBorder)
                 controls
+                windowButtons
             }
 
             HStack(spacing: 6) {
@@ -60,20 +112,24 @@ struct ContentView: View {
             .opacity(editable ? 1 : 0.45)
         }
         .controlSize(.large)
-        .font(.body)
-        .padding(.horizontal, 12)
-        .padding(.top, 12)
-        .padding(.bottom, 12)
-        .overlay(alignment: .top) {
-            GeometryReader { geo in
-                Rectangle()
-                    .fill(model.state == .finished ? Color.red : Color.accentColor)
-                    .frame(width: geo.size.width * (model.duration > 0 ? 1 - model.remaining / model.duration : 0), height: 2)
+    }
+
+    // MARK: Buttons
+
+    private var windowButtons: some View {
+        HStack(spacing: 2) {
+            Button { onTop.toggle() } label: {
+                Image(systemName: onTop ? "pin.fill" : "pin")
             }
-            .frame(height: 2)
+            .help(onTop ? "Stop keeping window on top" : "Keep window on top")
+            Button { compact.toggle() } label: {
+                Image(systemName: compact ? "arrow.up.left.and.arrow.down.right"
+                                          : "arrow.down.right.and.arrow.up.left")
+            }
+            .help(compact ? "Expand" : "Compact mode")
         }
-        .navigationTitle(windowTitle)
-        .onDisappear { model.shutdown() }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
     }
 
     @ViewBuilder private var controls: some View {
