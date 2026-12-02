@@ -7,7 +7,7 @@ struct TimerApp: App {
         // Each window or tab gets its own ContentView and therefore its own TimerModel.
         WindowGroup("Timer") {
             ContentView()
-                .frame(width: 300)
+                .frame(width: 380)
         }
         .windowResizability(.contentSize)
         .commands {

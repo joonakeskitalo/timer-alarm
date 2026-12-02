@@ -16,7 +16,7 @@ struct ContentView: View {
     }
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 10) {
             HStack(spacing: 8) {
                 Text(DurationParser.format(model.remaining))
                     .font(.system(size: 26, weight: .regular, design: .monospaced))
@@ -32,7 +32,7 @@ struct ContentView: View {
                 Slider(value: $model.sliderMinutes, in: 1...120, step: 1)
                 Text("\(Int(model.sliderMinutes))m")
                     .monospacedDigit()
-                    .frame(width: 30, alignment: .trailing)
+                    .frame(width: 40, alignment: .trailing)
             }
             .disabled(!editable)
             .opacity(editable ? 1 : 0.45)
@@ -52,16 +52,18 @@ struct ContentView: View {
                 DatePicker("", selection: Binding(get: { model.endTime }, set: { model.endTime = $0 }),
                            displayedComponents: .hourAndMinute)
                     .labelsHidden()
+                    .controlSize(.regular)
+                    .fixedSize()
                     .help("End time")
             }
             .disabled(!editable)
             .opacity(editable ? 1 : 0.45)
         }
-        .controlSize(.small)
-        .font(.caption)
-        .padding(.horizontal, 10)
-        .padding(.top, 8)
-        .padding(.bottom, 8)
+        .controlSize(.large)
+        .font(.body)
+        .padding(.horizontal, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 12)
         .overlay(alignment: .top) {
             GeometryReader { geo in
                 Rectangle()
