@@ -58,7 +58,7 @@ struct ContentView: View {
             if compact { compactBody } else { fullBody }
         }
         .padding(compact ? 8 : 12)
-        .frame(width: compact ? 240 : 380)
+        .frame(width: compact ? 190 : 380)
         .overlay(alignment: .top) {
             GeometryReader { geo in
                 Rectangle()
