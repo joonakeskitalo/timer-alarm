@@ -18,7 +18,8 @@ final class TimerModel: ObservableObject {
     @Published var durationError = false
 
     private var ticker: Timer?
-    private var finishedNote = ""
+    private var alarmTimer: Timer?
+    private let notificationID = "timer.finished." + UUID().uuidString
 
     init() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
@@ -33,7 +34,7 @@ final class TimerModel: ObservableObject {
     }
 
     var endTime: Date {
-        get { state == .idle ? endDate : endDate }
+        get { endDate }
         set { setEndTime(newValue) }
     }
 
@@ -70,7 +71,7 @@ final class TimerModel: ObservableObject {
     // MARK: Control
 
     func start() {
-        if state == .finished { setDuration(duration) }
+        if state == .finished { dismiss() }
         if state == .idle {
             remaining = duration
         }
@@ -93,6 +94,7 @@ final class TimerModel: ObservableObject {
     }
 
     func reset() {
+        stopAlarm()
         ticker?.invalidate()
         cancelNotification()
         state = .idle
@@ -107,17 +109,49 @@ final class TimerModel: ObservableObject {
     private func finish() {
         ticker?.invalidate()
         state = .finished
-        NSSound(named: "Glass")?.play()
-        NSApp.activate(ignoringOtherApps: true)
+        startAlarm()
+        NSApp.requestUserAttention(.criticalRequest)
+    }
+
+    /// Stops the alarm and returns to the idle state with the same duration.
+    func dismiss() {
+        stopAlarm()
+        reset()
+    }
+
+    /// Call when the window goes away so a ringing alarm or pending notification does not outlive it.
+    func shutdown() {
+        ticker?.invalidate()
+        stopAlarm()
+        cancelNotification()
+    }
+
+    // MARK: Alarm
+
+    private func startAlarm() {
+        stopAlarm()
+        playAlarmSound()
+        alarmTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.playAlarmSound() }
+        }
+    }
+
+    private func playAlarmSound() {
+        // Fresh instance each time so overlapping plays are not cut off.
+        (NSSound(named: "Hero") ?? NSSound(named: "Glass"))?.play()
+    }
+
+    private func stopAlarm() {
+        alarmTimer?.invalidate()
+        alarmTimer = nil
     }
 
     // MARK: Notifications
 
-    private let notificationID = "timer.finished"
-
     private func scheduleNotification() {
         let content = UNMutableNotificationContent()
         content.title = "Timer finished"
+        content.interruptionLevel = .timeSensitive
         content.body = note.isEmpty ? "Time is up." : note
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, remaining), repeats: false)

@@ -1,15 +1,22 @@
 import SwiftUI
+import AppKit
 
 @main
 struct TimerApp: App {
-    @StateObject private var model = TimerModel()
-
     var body: some Scene {
+        // Each window or tab gets its own ContentView and therefore its own TimerModel.
         WindowGroup("Timer") {
             ContentView()
-                .environmentObject(model)
-                .frame(width: 380)
+                .frame(width: 320)
         }
         .windowResizability(.contentSize)
+        .commands {
+            CommandGroup(after: .newItem) {
+                Button("New Tab") {
+                    NSApp.sendAction(#selector(NSResponder.newWindowForTab(_:)), to: nil, from: nil)
+                }
+                .keyboardShortcut("t", modifiers: .command)
+            }
+        }
     }
 }
