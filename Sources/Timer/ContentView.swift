@@ -133,7 +133,7 @@ struct ContentView: View {
             }
 
             HStack(spacing: 8) {
-                Slider(value: $model.sliderMinutes, in: 1...120, step: 1)
+                Slider(value: $model.sliderMinutes, in: 1...120)
                 Text("until").foregroundStyle(.secondary)
                 DatePicker("", selection: Binding(get: { model.endTime }, set: { model.endTime = $0 }),
                            displayedComponents: .hourAndMinute)
