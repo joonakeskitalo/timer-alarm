@@ -23,6 +23,14 @@ struct TimerApp: App {
                 Toggle("Compact Mode", isOn: options?.compact ?? .constant(false))
                     .keyboardShortcut("k", modifiers: .command)
                     .disabled(options == nil)
+                Button("Toggle Pin & Compact") {
+                    guard let options else { return }
+                    let enable = !(options.compact.wrappedValue && options.onTop.wrappedValue)
+                    options.compact.wrappedValue = enable
+                    options.onTop.wrappedValue = enable
+                }
+                .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF1FunctionKey)!)), modifiers: [])
+                .disabled(options == nil)
                 Toggle("Always on Top", isOn: options?.onTop ?? .constant(false))
                     .keyboardShortcut("p", modifiers: .command)
                     .disabled(options == nil)
