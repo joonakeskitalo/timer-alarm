@@ -149,12 +149,12 @@ struct ContentView: View {
             Button { onTop.toggle() } label: {
                 Image(systemName: onTop ? "pin.fill" : "pin")
             }
-            .help(onTop ? "Stop keeping window on top" : "Keep window on top")
+            .help(onTop ? "Stop keeping window on top (⌘P)" : "Keep window on top (⌘P)")
             Button { compact.toggle() } label: {
                 Image(systemName: compact ? "arrow.up.left.and.arrow.down.right"
                                           : "arrow.down.right.and.arrow.up.left")
             }
-            .help(compact ? "Expand" : "Compact mode")
+            .help(compact ? "Expand (⌘K)" : "Compact mode (⌘K)")
         }
         .buttonStyle(.borderless)
         .foregroundStyle(.secondary)

@@ -18,12 +18,13 @@ struct TimerApp: App {
                 }
                 .keyboardShortcut("t", modifiers: .command)
             }
+            CommandGroup(replacing: .printItem) {}  // frees ⌘P; the app has nothing to print
             CommandGroup(after: .toolbar) {
                 Toggle("Compact Mode", isOn: options?.compact ?? .constant(false))
-                    .keyboardShortcut("c", modifiers: [.command, .option])
+                    .keyboardShortcut("k", modifiers: .command)
                     .disabled(options == nil)
                 Toggle("Always on Top", isOn: options?.onTop ?? .constant(false))
-                    .keyboardShortcut("p", modifiers: [.command, .option])
+                    .keyboardShortcut("p", modifiers: .command)
                     .disabled(options == nil)
             }
         }
