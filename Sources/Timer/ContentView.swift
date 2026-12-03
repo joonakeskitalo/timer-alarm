@@ -56,12 +56,17 @@ struct ContentView: View {
         }
     }
 
+    /// Compact width grows when the countdown shows hours (e.g. 3:00:11).
+    private var compactWidth: CGFloat {
+        DurationParser.format(model.remaining).count > 5 ? 240 : 190
+    }
+
     var body: some View {
         Group {
             if compact { compactBody } else { fullBody }
         }
         .padding(compact ? 8 : 12)
-        .frame(width: compact ? 190 : 380)
+        .frame(width: compact ? compactWidth : 380)
         .overlay(alignment: .top) {
             GeometryReader { geo in
                 Rectangle()
