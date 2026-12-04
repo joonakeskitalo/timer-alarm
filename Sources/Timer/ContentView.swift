@@ -52,7 +52,22 @@ struct ContentView: View {
                 .font(font)
                 .foregroundStyle(model.state == .finished ? .red : .primary)
                 .lineLimit(1)
-                .fixedSize()
+                .modifier(CountdownBox(enabled: !compact))
+        }
+    }
+
+    /// Gives the plain countdown the same box as the duration field so the window keeps its size.
+    private struct CountdownBox: ViewModifier {
+        var enabled: Bool
+        func body(content: Content) -> some View {
+            if enabled {
+                content
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .frame(width: 118, alignment: .leading)
+            } else {
+                content.fixedSize()
+            }
         }
     }
 
@@ -93,17 +108,11 @@ struct ContentView: View {
     }
 
     private var alertBanner: some View {
-        VStack(spacing: 2) {
-            Label("Time's up", systemImage: "bell.fill")
-                .font(.system(size: compact ? 14 : 20, weight: .bold))
-            if !model.note.isEmpty {
-                Text(model.note)
-                    .font(compact ? .caption : .body)
-                    .lineLimit(2)
-            }
-        }
-        .foregroundStyle(.red)
-        .frame(maxWidth: .infinity)
+        Label(model.note.isEmpty ? "Time's up" : "Time's up · \(model.note)", systemImage: "bell.fill")
+            .font(.system(size: compact ? 12 : 16, weight: .bold))
+            .lineLimit(1)
+            .foregroundStyle(.red)
+            .frame(maxWidth: .infinity)
     }
 
     // MARK: Layouts
@@ -118,8 +127,8 @@ struct ContentView: View {
             }
             if model.state == .finished {
                 alertBanner
-            } else if !model.note.isEmpty {
-                Text(model.note)
+            } else {
+                Text(model.note.isEmpty ? " " : model.note)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -131,7 +140,6 @@ struct ContentView: View {
 
     private var fullBody: some View {
         VStack(spacing: 10) {
-            if model.state == .finished { alertBanner }
             HStack(spacing: 8) {
                 countdown
                 TextField("Note", text: $model.note)
@@ -140,6 +148,9 @@ struct ContentView: View {
                 windowButtons
             }
 
+            if model.state == .finished {
+                alertBanner.frame(height: 28)
+            } else {
             HStack(spacing: 8) {
                 Slider(value: $model.sliderMinutes, in: 1...120)
                 Text("until").foregroundStyle(.secondary)
@@ -150,8 +161,10 @@ struct ContentView: View {
                     .fixedSize()
                     .help("End time")
             }
+            .frame(height: 28)
             .disabled(!editable)
             .opacity(editable ? 1 : 0.45)
+            }
         }
         .controlSize(.large)
     }
